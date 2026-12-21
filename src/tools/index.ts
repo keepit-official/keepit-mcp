@@ -7,6 +7,7 @@ import { SNAPSHOT_TOOLS_DEFINITIONS, SNAPSHOT_TOOLS_REQUIRED_ACL } from './snaps
 import { CONNECTOR_TOOLS_DEFINITIONS, CONNECTORS_TOOLS_REQUIRED_ACL } from './connector/connectors-tools-definitions.js';
 import { DOWNLOAD_TOOLS_DEFINITIONS, DOWNLOAD_TOOLS_REQUIRED_ACL } from './download/download-tools-definition.js';
 import { BROWSING_TOOLS_DEFINITIONS, BROWSING_TOOLS_REQUIRED_ACL } from './browsing/browsing-tools-definition.js';
+import { RESTORE_TOOLS_DEFINITIONS, RESTORE_TOOLS_REQUIRED_ACL } from './restore/restore-tools-definitions.js';
 import { MONITORING_TOOLS_DEFINITIONS, MONITORING_TOOLS_REQUIRED_ACL } from './monitoring/monitoring-tools-definitions.js';
 import { PMC_CONNECTORS_TOOLS_DEFINITIONS, PMC_CONNECTORS_TOOLS_REQUIRED_ACL } from './pmc/pmc-connectors/pmc-connectors-tools-definitions.js';
 import { PMC_ACCOUNTS_TOOLS_DEFINITIONS, PMC_ACCOUNTS_TOOLS_REQUIRED_ACL } from './pmc/pmc-accounts/pmc-accounts-tools-definitions.js';
@@ -20,6 +21,7 @@ import { AUDIT_LOGS_TOOLS_HANDLER } from './audit-logs/audit-logs-tools-handler.
 import { SNAPSHOT_TOOLS_HANDLER } from './snapshot/snapshot-tools-handler.js';
 import { DOWNLOAD_ITEMS_HANDLER } from './download/download-tools-handler.js';
 import { BROWSING_TOOLS_HANDLER } from './browsing/browsing-tools-handler.js';
+import { RESTORE_TOOLS_HANDLER } from './restore/restore-tools-handler.js';
 import { MONITORING_TOOLS_HANDLER } from './monitoring/monitoring-tools-handler.js';
 import { PMC_CONNECTORS_TOOLS_HANDLER } from './pmc/pmc-connectors/pmc-connectors-tools-handler.js';
 import { PMC_ACCOUNTS_TOOLS_HANDLER } from './pmc/pmc-accounts/pmc-accounts-tools-handler.js';
@@ -33,6 +35,7 @@ export const toolsDefinitions = [
     ...AUDIT_LOG_TOOLS_DEFINITIONS,
     ...SNAPSHOT_TOOLS_DEFINITIONS,
     ...BROWSING_TOOLS_DEFINITIONS,
+    ...RESTORE_TOOLS_DEFINITIONS,
     ...DOWNLOAD_TOOLS_DEFINITIONS,
     ...MONITORING_TOOLS_DEFINITIONS
 ];
@@ -44,6 +47,7 @@ export const toolsHandlers: ToolHandlers = {
     ...AUDIT_LOGS_TOOLS_HANDLER,
     ...SNAPSHOT_TOOLS_HANDLER,
     ...BROWSING_TOOLS_HANDLER,
+    ...RESTORE_TOOLS_HANDLER,
     ...DOWNLOAD_ITEMS_HANDLER,
     ...MONITORING_TOOLS_HANDLER,
     ...PMC_CONNECTORS_TOOLS_HANDLER,
@@ -59,6 +63,7 @@ export const toolsRequiredAcl = {
     ...AUDIT_LOG_TOOLS_REQUIRED_ACL,
     ...SNAPSHOT_TOOLS_REQUIRED_ACL,
     ...BROWSING_TOOLS_REQUIRED_ACL,
+    ...RESTORE_TOOLS_REQUIRED_ACL,
     ...DOWNLOAD_TOOLS_REQUIRED_ACL,
     ...MONITORING_TOOLS_REQUIRED_ACL,
     ...PMC_CONNECTORS_TOOLS_REQUIRED_ACL,

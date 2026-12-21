@@ -9,7 +9,12 @@ import type {
     IWorkloadJobsStatutesCountResponse,
     IWorkloadJobsCountData
 } from './api-types/jobs-api.js';
-import type { IMakeRequestBaseParams } from '../helpers/interfaces/make-request.interface.js';
+import type {
+    IHeaderResponse,
+    IMakeRequestBaseParams,
+    IMakeRequestHeaderParams
+} from '../helpers/interfaces/make-request.interface.js';
+import type { ICreateJobBody, ICreatedJobRef, IRestoreJobDetails } from '../tools/restore/restore.interfaces.js';
 import xmlParseOptions from '../helpers/fast-xml-parser-options.js';
 import { generateXmlBody } from '../helpers/xml-helper.js';
 
@@ -133,6 +138,102 @@ export const getAggregatedJobsCountSettings = (
             }))
         };
     };
+
+    return { requestConfig, applyDataCallback };
+};
+
+/**
+ * Schedules a job on a connector.
+ *
+ * Ported from KeepitWebApp `app/src/api/jobs-api.ts` (`createJob`): the endpoint
+ * expects `Accept: application/vnd.keepit.v1` **without** a `+xml` suffix and
+ * without a `Content-Type` header — do not "tidy" those, the API is picky.
+ *
+ * The webapp discards the response; we read the `location` response header so the
+ * caller can hand the new job's guid back to the model.
+ */
+export const createJob = (userId: string, deviceId: string, body: ICreateJobBody) => {
+    const requestConfig: IMakeRequestHeaderParams = {
+        url: `/users/${userId}/devices/${deviceId}/jobs`,
+        method: 'POST',
+        body: generateXmlBody(body, 'job'),
+        headers: { Accept: 'application/vnd.keepit.v1' },
+        includeHeaders: true
+    };
+
+    const applyDataCallback = (response: IHeaderResponse): ICreatedJobRef => {
+        const location = response.headers.get('location') ?? '';
+
+        return {
+            jobId: location.split('/').filter(Boolean).pop() ?? '',
+            location
+        };
+    };
+
+    return { requestConfig, applyDataCallback };
+};
+
+/**
+ * Cancels a running job. Ported from KeepitWebApp `putJob` + `cancelRestoreJob`
+ * (`app/src/pages/jobs-monitor-page/cancel-job-component/cancel-job-component.tsx`):
+ * a PUT with `<job><cancelled>{timestamp}</cancelled></job>` and no Accept /
+ * Content-Type headers. The timestamp is "now + 1ms" (agreed with the backend team).
+ */
+export const cancelJobSettings = (userId: string, deviceId: string, jobId: string) => {
+    const cancelledAt = new Date(Date.now() + 1).toISOString();
+
+    const requestConfig: IMakeRequestBaseParams = {
+        url: `/users/${userId}/devices/${deviceId}/jobs/${jobId}`,
+        method: 'PUT',
+        body: generateXmlBody({ cancelled: cancelledAt }, 'job')
+    };
+
+    const applyDataCallback = (ignoredResponse: string) => ({ cancelledAt });
+
+    return { requestConfig, applyDataCallback };
+};
+
+/**
+ * Job statistics — `<stats><stat><name/><value/></stat>…</stats>`, values arrive as
+ * strings. Ported from KeepitWebApp `getJobStats` (`app/src/api/jobs-api.ts`).
+ */
+export const getJobStatsSettings = (userId: string, deviceId: string, jobId: string) => {
+    const requestConfig: IMakeRequestBaseParams = {
+        url: `/users/${userId}/devices/${deviceId}/jobs/${jobId}/stats`,
+        headers: { Accept: 'application/vnd.keepit.v2' }
+    };
+
+    const applyDataCallback = (response: string): { name: string; value: string; }[] =>
+        normalizeArrayResponse(Parser.parse(response).stats?.stat);
+
+    return { requestConfig, applyDataCallback };
+};
+
+/** Single job, including its `commands.restore.RestoreConfig` — used by the "already restoring" pre-flight. */
+export const getJob = (userId: string, deviceId: string, jobId: string) => {
+    const requestConfig: IMakeRequestBaseParams = {
+        url: `/users/${userId}/devices/${deviceId}/jobs/${jobId}`
+    };
+
+    const applyDataCallback = (response: string): IRestoreJobDetails => Parser.parse(response);
+
+    return { requestConfig, applyDataCallback };
+};
+
+/**
+ * Jobs matching a filter. Same endpoint as `getJobsHistory`, but returns the raw
+ * job list instead of a tool-shaped envelope, which is what the restore pre-flight needs.
+ */
+export const getFilteredJobs = (userId: string, deviceId: string, body: IGetFilteredJobsBody) => {
+    const requestConfig: IMakeRequestBaseParams = {
+        method: 'PUT',
+        url: `/users/${userId}/devices/${deviceId}/jobs`,
+        headers: { Accept: 'application/vnd.keepit.v4' },
+        body: generateXmlBody(body, 'filter')
+    };
+
+    const applyDataCallback = (response: string): IJob[] =>
+        normalizeArrayResponse(Parser.parse(response).jobs?.job);
 
     return { requestConfig, applyDataCallback };
 };

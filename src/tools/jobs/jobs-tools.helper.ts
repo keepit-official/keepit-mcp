@@ -1,11 +1,14 @@
 import {
+    cancelJobSettings,
     getAggregatedJobsCountSettings,
+    getJob,
     getJobs,
     getJobsCountSettings,
     getJobsHistory
 } from '../../api/jobs-api.js';
 import type {
     AggregatedJobsCountSchema,
+    CancelJobSchema,
     JobHistorySchema,
     JobsCountSchema
 } from '../../utils/schemas/requests/job.schemas.js';
@@ -19,6 +22,46 @@ import type { z } from 'zod';
 type JobHistoryRequest = z.infer<typeof JobHistorySchema>;
 type JobsCountRequest = z.infer<typeof JobsCountSchema>;
 type AggregatedJobsCountRequest = z.infer<typeof AggregatedJobsCountSchema>;
+type CancelJobRequest = z.infer<typeof CancelJobSchema>;
+
+/** The web UI only offers cancellation for active restore/srestore jobs. */
+const CANCELLABLE_JOB_TYPES = ['restore', 'srestore'];
+
+export const cancelJob = async (authConfig: IAuthConfig, request: CancelJobRequest) => {
+    try {
+        const jobRequest = getJob(authConfig.keepitGuid, request.guid, request.jobId);
+        const { job } = await makeRequest(jobRequest.requestConfig, authConfig, jobRequest.applyDataCallback);
+
+        if (job?.type && !CANCELLABLE_JOB_TYPES.includes(String(job.type).toLowerCase())) {
+            throw new Error(`Job ${request.jobId} is a "${job.type}" job — only restore and srestore jobs can be cancelled.`);
+        }
+
+        const result: { jobId: string; cancelledAt?: string; alreadyCancelled?: boolean; } = { jobId: request.jobId };
+
+        if (job?.state === 'cancelled') {
+            result.alreadyCancelled = true;
+
+            return {
+                result,
+                success: true,
+                messages: [`Job ${request.jobId} is already cancelled.`]
+            };
+        }
+
+        const { requestConfig, applyDataCallback } = cancelJobSettings(authConfig.keepitGuid, request.guid, request.jobId);
+        const { cancelledAt } = await makeRequest(requestConfig, authConfig, applyDataCallback);
+        result.cancelledAt = cancelledAt;
+
+        return {
+            result,
+            success: true,
+            messages: [`Requested cancellation of job ${request.jobId} at ${cancelledAt}. Verify with get_active_jobs.`]
+        };
+    } catch (error) {
+        logger.error(`[JOBS] Failed to cancel job ${request.jobId}: `, error);
+        throw error;
+    }
+};
 
 export const getJobsList = async (authConfig: IAuthConfig, params: { guid: string; }) => {
     try {

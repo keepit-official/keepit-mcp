@@ -123,7 +123,7 @@ Keepit MCP uses a modular, composable tool architecture with three distinct laye
 ```
 ┌─────────────────────────────────────────┐
 │  Tool Definitions & Schemas             │
-│  - Defines tool name, description       │
+│  - Defines tool name, title, description│
 │  - Specifies input/output schemas (JSON)│
 │  - Declares required ACL permissions    │
 └────────────────────┬────────────────────┘

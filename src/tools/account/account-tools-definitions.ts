@@ -1,8 +1,10 @@
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { READ_ONLY_TOOL_ANNOTATIONS, type AnnotatedTool } from '../tool-annotations.js';
 import type { IToolRequiredAcl } from '../../helpers/acl.helper.js';
 
 const GET_MY_ACCOUNT_INFO_TOOL = {
     name: 'get_my_account_info',
+    title: 'Get my account info',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     description: 'Get comprehensive account information, including status, creation date, product assignment, and service details',
     inputSchema: {
         type: 'object',
@@ -44,7 +46,7 @@ const GET_MY_ACCOUNT_INFO_TOOL = {
         },
         required: ['account']
     }
-} as const satisfies Tool;
+} as const satisfies AnnotatedTool;
 
 export const ACCOUNT_TOOLS_REQUIRED_ACL: IToolRequiredAcl = {
     get_my_account_info: [{

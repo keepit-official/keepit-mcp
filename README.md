@@ -52,6 +52,73 @@ Each tool contains the logic required to request a specific item type and return
 The tool definitions specify the input schema for each individual tool, and the tool handler (which actually does the work for the tool) may return
 structured results or simple items like a string or GUID.
 
+## Available Tools
+
+Keepit MCP provides the following tools organized by category. Two modes are
+supported: **Customer** (single-account) and **Partner/PMC** (multi-account).
+The active mode is determined automatically from the authenticated account's role.
+
+### Customer Tools
+
+| Category | Tool | Description |
+| --- | --- | --- |
+| Account | `get_my_account_info` | Account info: status, creation date, product, and service details |
+| Audit Logs | `get_audit_log_history` | Audit log events for a specified ISO 8601 duration |
+| Browsing | `search_snapshot_data` | Search items in a snapshot by search terms |
+| Browsing | `get_item_versions_history` | All versions of a file (snapshots where it changed) within a date range |
+| Connectors | `get_cloud_connectors` | List all cloud connectors in your account |
+| Connectors | `get_connector_health` | Health status of a connector, by GUID or name |
+| Connectors | `get_aggregated_connector_health` | Aggregated health statuses and reasons across all connectors, optionally by type |
+| Connectors | `get_connector_rsi_summary` | Recurrently skipped items (RSI) counts for a single connector |
+| Connectors | `get_aggregated_rsi_summary` | Aggregated recurrently skipped items (RSI) counts across all connectors |
+| Download | `get_download_item_url` | URL to download a single backed-up item |
+| Download | `get_download_zip_url` | URL to download several backed-up items as a zip archive |
+| Download | `get_download_pst_url` | Export an Exchange mailbox folder as a PST file and get its download URL |
+| Jobs | `get_active_jobs` | Currently active backup and restore jobs |
+| Jobs | `get_job_history` | Backup and restore job history for a connector |
+| Jobs | `get_jobs_count` | Jobs count ("Recovery insights") for a single connector over a time window |
+| Jobs | `get_aggregated_jobs_count` | Jobs count per connector across all connectors, by job type and status |
+| Jobs | `cancel_job` | Cancel a running restore job on a connector |
+| Jobs | `check_restore_outcome` | Real outcome of a finished restore job: whether items were actually restored |
+| Monitoring | `get_backup_summary` | Backup summary for a connector: size delta between latest snapshots and onboarding state |
+| Monitoring | `get_aggregated_backup_summary` | Aggregated backup summary across all connectors, optionally by type |
+| Monitoring | `get_backup_coverage_history` | Snapshot coverage history for a connector over a period |
+| Monitoring | `get_aggregated_backup_coverage_history` | Aggregated snapshot coverage history for all connectors of a type |
+| Monitoring | `get_monitoring_anomalies_count` | Number of detected anomalies per connector within a period |
+| Monitoring | `get_monitoring_anomalies` | Anomalies detected for a connector within a period |
+| Monitoring | `get_monitoring_anomaly` | Details of a single anomaly detected for a connector |
+| Restore | `check_restore_availability` | Check whether backed-up items can be restored and whether a restore covering them is already running |
+| Restore | `restore_snapshot_items` | Restore backed-up files, folders or records to the source system with a selective restore job |
+| Restore | `restore_m365_mailbox` | Filtered mailbox restore per user: search by folder, term, time window or deleted state and restore every match |
+| Restore | `restore_m365_onedrive_data` | Filtered OneDrive restore per user: search by folder, term, time window or deleted state and restore every match |
+| Restore | `restore_sharepoint_site` | Restore whole SharePoint sites in place by URL or title, deleted sites included, with a dry-run preview |
+| Restore | `restore_sharepoint_item` | Restore individual SharePoint files or items in place by name or URL, with a dry-run preview |
+| Restore | `restore_entra_user` | Restore Entra ID users by UPN, or discover and restore deleted accounts |
+| Restore | `restore_entra_group` | Restore Entra ID groups by name, or discover and restore deleted groups |
+| Restore | `restore_sf_files` | Restore Salesforce files, optionally assigning an owner and linking to records |
+| Restore | `search_sf_file_owners` | List or search Salesforce org users that can own restored files |
+| Restore | `analyze_sf_related_records` | Count the records a Salesforce record restore would add, per SObject, before restoring |
+| Snapshots | `get_latest_snapshot` | Timestamp of the most recent completed snapshot for a connector |
+| Snapshots | `get_snapshot_range` | Snapshots for a connector within a given time range |
+
+### Partner Tools (PMC)
+
+Available when authenticated as a Keepit partner. These replace the customer tools above.
+
+| Category | Tool | Description |
+| --- | --- | --- |
+| Accounts | `pmc_get_my_account_info` | Partner account details: contact info and users with access |
+| Accounts | `pmc_get_subaccount_list` | All customer accounts managed by this partner |
+| Accounts | `pmc_get_subaccount_info` | Full details for a customer account: contact info, users, cloud services |
+| Audit Logs | `pmc_get_audit_log_history` | Audit log records for a date range, per customer or across all accounts |
+| Connectors | `pmc_get_all_critical_connectors` | Connectors in a critical state across all managed customer accounts |
+| Connectors | `pmc_get_subaccount_connectors` | Cloud connectors for a specific managed customer account |
+| Connectors | `pmc_get_connectors_health_summary` | Health status, last backup date, and failure details for a customer's connectors |
+| Connectors | `pmc_get_connector_issue_solution` | Health status and resolution guide link for a specific connector |
+| Usage | `pmc_get_exceeding_seat_limit` | Customer accounts over their seat limits, with overage and grace period details |
+| Usage | `pmc_get_seats_allocation` | Seat allocation per connector in a date range, for a customer or the partner |
+| Usage | `pmc_get_subaccount_seat_usage_history` | Historical seat usage snapshots for a customer account |
+
 ## Installation
 To use the **Keepit MCP server** for either production or development, you need to install the repository on your local machine.  
 

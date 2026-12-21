@@ -17,6 +17,16 @@ export const JobHistorySchema = z.object({
     duration: z.iso.duration().optional()
 });
 
+export const CancelJobSchema = z.object({
+    guid: ConnectorGuidSchema,
+    jobId: z.string().min(1)
+});
+
+export const CheckRestoreOutcomeSchema = z.object({
+    guid: ConnectorGuidSchema,
+    jobId: z.string().min(1)
+});
+
 export const JobsCountSchema = z.object({
     guid: ConnectorGuidSchema,
     'job-types': z.array(jobTypesSchema).min(1),

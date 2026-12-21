@@ -1,8 +1,9 @@
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { READ_ONLY_TOOL_ANNOTATIONS, type AnnotatedTool } from '../../tool-annotations.js';
 import type { IToolRequiredAcl } from '../../../helpers/acl.helper.js';
 
-const PMC_GET_MY_ACCOUNT_INFO_TOOL: Tool = {
+const PMC_GET_MY_ACCOUNT_INFO_TOOL: AnnotatedTool = {
     name: 'pmc_get_my_account_info',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     title: 'Get my account info',
     description: `Returns details about the current partner account, including contact information and the list of users with access.
 Present the result in two sections:
@@ -67,8 +68,9 @@ Users — show as a table with columns in this order: Name (descr), Email (aname
     }
 };
 
-const PMC_GET_SUBACCOUNT_LIST_TOOL: Tool = {
+const PMC_GET_SUBACCOUNT_LIST_TOOL: AnnotatedTool = {
     name: 'pmc_get_subaccount_list',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     title: 'Get subaccount list',
     description: `Returns a list of all customer accounts managed by this partner.
 
@@ -113,8 +115,9 @@ Present the subaccounts as a table with columns in this order: Account ID (id), 
     }
 };
 
-const PMC_GET_SUBACCOUNT_INFO_TOOL: Tool = {
+const PMC_GET_SUBACCOUNT_INFO_TOOL: AnnotatedTool = {
     name: 'pmc_get_subaccount_info',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     title: 'Get subaccount info',
     description: `Returns full details about a specific customer account, including contact information, users with access, and the cloud services available for backup.
 

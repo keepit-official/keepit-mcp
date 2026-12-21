@@ -9,6 +9,7 @@ import type {
     IAggregatedRsiSummaryParams,
     IAggregatedConnectorsHealthParams,
     IConnectorHealthParams,
+    IHealthResponse,
     ICriticalDeviceAttributeMap,
     TCriticalDeviceNode
 } from './api-types/connectors-api.js';
@@ -24,7 +25,7 @@ export const getConnectors = (userId: string, connectorType: string = 'cloud') =
         const jsonData = Parser.parse(response);
         const deviceKey = connectorType;
 
-        const devicesArray = normalizeArrayResponse(jsonData.devices[deviceKey]);
+        const devicesArray = normalizeArrayResponse<IDevice>(jsonData?.devices?.[deviceKey]);
 
         return devicesArray
             .filter((device: IDevice) => device.accessible)
@@ -53,7 +54,8 @@ export const getConnectorHealth = (userId: string, connectorGUID: string, params
         }
     };
 
-    const applyDataCallback = (response: string) => Parser.parse(response)?.devhealth;
+    // `devhealth` is absent when the API returns no health node — callers must handle undefined.
+    const applyDataCallback = (response: string): IHealthResponse | undefined => Parser.parse(response)?.devhealth;
 
     return { requestConfig, applyDataCallback };
 };
@@ -151,6 +153,27 @@ export const getCriticalConnectorsSettings = (userId: string) => {
                 return acc;
             }, {} as ICriticalDeviceAttributeMap)
         );
+    };
+
+    return { requestConfig, applyDataCallback };
+};
+
+/**
+ * Single device attribute, e.g. `sf_environment_type` for Salesforce connectors.
+ * Ported from KeepitWebApp `getDeviceAttribute` (`app/src/api/device-api.ts`):
+ * the response is plain text that may or may not be JSON-encoded.
+ */
+export const getDeviceAttribute = (userId: string, deviceId: string, attribute: string) => {
+    const requestConfig = {
+        url: `/users/${userId}/devices/${deviceId}/attributes/${attribute}`
+    };
+
+    const applyDataCallback = (response: string): string => {
+        try {
+            return JSON.parse(response);
+        } catch {
+            return response;
+        }
     };
 
     return { requestConfig, applyDataCallback };

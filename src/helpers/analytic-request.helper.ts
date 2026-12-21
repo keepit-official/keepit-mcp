@@ -1,9 +1,12 @@
+import 'dotenv/config';
+
 import { makeRequest } from './make-request.helper.js';
 import { escapeXMLChars, generateXmlBody } from './xml-helper.js';
 import { logger } from '../logger/logger.js';
-import { getHashedUserGuid } from './hash-guid.helper.js';
 import { ENVIRONMENTS } from './environments.helper.js';
 import type { IAuthConfig } from './auth-config.helper.js';
+
+const ANALYTICS_CLIENT = process.env.ANALYTICS_CLIENT || 'mcp';
 
 export interface IAnalyticsDataItem {
     action: string;
@@ -18,13 +21,10 @@ export const analyticRequest = async (
 
     logger.info('Send analytics data');
 
-    const clearedGuid = authConfig.keepitGuid.replaceAll('-', '');
-    const encryptedGuid = getHashedUserGuid(clearedGuid, authConfig.keepitGuid);
-
     const body = generateXmlBody({
         title: {
             environment: ENVIRONMENTS[authConfig.keepitEnv] ?? authConfig.keepitEnv.replace('ws-', ''),
-            id: escapeXMLChars(`${encryptedGuid}-${authConfig.sessionId}`),
+            id: escapeXMLChars(`${authConfig.sessionId}-${authConfig.sessionStartTime}`),
             role: authConfig.userRole
         },
         i: {
@@ -36,7 +36,7 @@ export const analyticRequest = async (
 
     try {
         const res = await makeRequest({
-            url: '/analytics/mcp/data',
+            url: `/analytics/${ANALYTICS_CLIENT}/data`,
             method: 'POST',
             headers: { Accept: 'application/vnd.keepit.v1' },
             body

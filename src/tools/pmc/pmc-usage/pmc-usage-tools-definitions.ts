@@ -1,9 +1,10 @@
 import type { IToolRequiredAcl } from '../../../helpers/acl.helper.js';
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { READ_ONLY_TOOL_ANNOTATIONS, type AnnotatedTool } from '../../tool-annotations.js';
 import { WORKLOAD_TYPES } from '../../../api/seat-limit-api.js';
 
-const PMC_GET_EXCEEDING_SEAT_LIMIT_TOOL: Tool = {
+const PMC_GET_EXCEEDING_SEAT_LIMIT_TOOL: AnnotatedTool = {
     name: 'pmc_get_exceeding_seat_limit',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     title: 'Get subaccounts exceeding seat limit',
     description: `Get all portfolio accounts exceeding their seat limits, including overage, grace expiry date, and grace-expired status. Optional filter by connector type.
         Start the response with the total count: "{accountCount} accounts exceeding seat limits found."
@@ -101,8 +102,9 @@ const PMC_GET_EXCEEDING_SEAT_LIMIT_TOOL: Tool = {
     }
 };
 
-const GET_SEATS_ALLOCATION_TOOL: Tool = {
+const GET_SEATS_ALLOCATION_TOOL: AnnotatedTool = {
     name: 'pmc_get_seats_allocation',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     title: 'Get seats allocation',
     description: `Get seat allocation per connector within a date range. When customer_guid is provided, returns allocation for that subaccount; otherwise returns allocation for the partner account.
         Start the response with the totals summary: "Account type: {account-type} | Active connectors: {connectors-count} | Total peak seats: {seats-count}."
@@ -185,8 +187,9 @@ const GET_SEATS_ALLOCATION_TOOL: Tool = {
     }
 };
 
-const PMC_GET_SUBACCOUNT_SEAT_USAGE_HISTORY_TOOL: Tool = {
+const PMC_GET_SUBACCOUNT_SEAT_USAGE_HISTORY_TOOL: AnnotatedTool = {
     name: 'pmc_get_subaccount_seat_usage_history',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     title: 'Get subaccount seat usage history',
     description: `Get a historical timeline of seat usage snapshots for a customer subaccount within a date range.
         **Step 1 — Summary cards.** For each unique top-level resource (readableName) with non-zero usage, show a summary card: "{readableName} {firstUsage} → {lastUsage}" if usage changed, or "{readableName} {usage}" if constant. If the resource has aggregated-on sub-resources, list them as sub-bullets: "• {subReadableName}: {subUsage}" using the values from the latest snapshot.

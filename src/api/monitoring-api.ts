@@ -91,3 +91,56 @@ export const getAggregatedBackupSummarySettings = (
         applyDataCallback
     };
 };
+
+export const getMonitoringAnomaliesCount = (
+    userId: string,
+    params?: IMonitoringAnomaliesCountParams
+) => {
+    const urlQueryParams = getURLSearchParamsString(params);
+    const requestConfig = {
+        url: `/users/${userId}/anomalies${urlQueryParams}`,
+        headers: { Accept: 'application/vnd.keepit.v1' }
+    };
+
+    const applyDataCallback = (response: string) => {
+        const jsonData = (Parser.parse(response) as IGetMonitoringAnomaliesCount).devices?.device;
+
+        return normalizeArrayResponse(jsonData);
+    };
+
+    return { requestConfig, applyDataCallback };
+};
+
+export const getMonitoringAnomalies = (
+    userId: string,
+    deviceId: string,
+    params?: IMonitoringAnomaliesParams
+) => {
+    const urlQueryParams = getURLSearchParamsString(params);
+    const requestConfig = {
+        url: `/users/${userId}/devices/${deviceId}/anomalies${urlQueryParams}`,
+        headers: { Accept: 'application/vnd.keepit.v1' }
+    };
+
+    const applyDataCallback = (response: string) => {
+        const jsonData = (Parser.parse(response) as IGetMonitoringAnomalies).anomalies?.anomaly;
+
+        return normalizeArrayResponse(jsonData);
+    };
+
+    return { requestConfig, applyDataCallback };
+};
+
+export const getMonitoringAnomaly = (
+    userId: string,
+    deviceId: string,
+    anomalyGuid: string
+) => {
+    const requestConfig = {
+        url: `/users/${userId}/devices/${deviceId}/anomalies/${anomalyGuid}`
+    };
+
+    const applyDataCallback = (response: string) => (Parser.parse(response) as IGetMonitoringAnomaly).anomaly;
+
+    return { requestConfig, applyDataCallback };
+};

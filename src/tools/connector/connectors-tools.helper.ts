@@ -12,6 +12,7 @@ import {
     getConnectors
 } from '../../api/connectors-api.js';
 import { logger } from '../../logger/logger.js';
+import { getHealthReasonDescription, getHealthReasonSolutionLink } from '../../helpers/connector-status.helper.js';
 import { makeRequest } from '../../helpers/make-request.helper.js';
 import type { IAuthConfig } from '../../helpers/auth-config.helper.js';
 import type { z } from 'zod';
@@ -20,6 +21,13 @@ type ConnectorHealthRequest = z.infer<typeof ConnectorHealthRequestSchema>;
 type AggregatedConnectorHealthRequest = z.infer<typeof AggregatedConnectorHealthRequestSchema>;
 type ConnectorRsiSummaryRequest = z.infer<typeof ConnectorRsiSummaryRequestSchema>;
 type AggregatedRsiSummaryRequest = z.infer<typeof AggregatedRsiSummaryRequestSchema>;
+
+type ConnectorHealthResult = {
+    health: string;
+    reason?: string;
+    reasonDescription?: string;
+    solutionUrl?: string;
+};
 
 export const fetchConnectors = async (authConfig: IAuthConfig) => {
     try {
@@ -50,8 +58,25 @@ export const fetchConnectorHealth = async (authConfig: IAuthConfig, request: Con
         );
         const devHealth = await makeRequest(requestConfig, authConfig, applyDataCallback);
 
+        const health = String(devHealth?.health ?? '').toLowerCase();
+
+        const rawReason = Array.isArray(devHealth?.reason) ? devHealth.reason[0] : devHealth?.reason;
+        const reason = rawReason ? String(rawReason).toUpperCase() : undefined;
+
+        const result: ConnectorHealthResult = { health };
+        if (reason) {
+            result.reason = reason;
+            if (health !== 'healthy') {
+                result.reasonDescription = getHealthReasonDescription(reason);
+                const solutionUrl = getHealthReasonSolutionLink(reason);
+                if (solutionUrl) {
+                    result.solutionUrl = solutionUrl;
+                }
+            }
+        }
+
         return {
-            result: { ...devHealth },
+            result,
             success: true,
             messages: [],
             guid: request.guid

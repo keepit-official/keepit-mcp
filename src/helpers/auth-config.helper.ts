@@ -4,6 +4,7 @@ import type { TEnvType } from './environments.helper.js';
 import { getUserId, getUserRole } from '../tools/account/account-tools.helper.js';
 import { logger } from '../logger/logger.js';
 import { Base64 } from 'js-base64';
+import { getHashedUserGuid } from './hash-guid.helper.js';
 
 export interface IAuthConfig {
     keepitLogin: string;
@@ -11,14 +12,14 @@ export interface IAuthConfig {
     keepitEnv: TEnvType;
     keepitGuid: string;
     sessionId: string;
+    sessionStartTime: number;
     userRole: string;
     authToken: string;
 };
 
 export const setupAuthConfig = async () => {
     try {
-        const tStamp = Date.now().toString(36);
-        const randomPart = Math.random().toString(36).substring(2, 10);
+        const sessionStartTime = Date.now();
 
         const user = process.env.KEEPIT_USER || '';
         const pass = process.env.KEEPIT_PASS || '';
@@ -28,13 +29,15 @@ export const setupAuthConfig = async () => {
             keepitLogin: user,
             keepitPass: pass,
             keepitEnv: process.env.KEEPIT_ENV as TEnvType || 'unknown',
-            sessionId: tStamp + randomPart,
+            sessionId: '',
+            sessionStartTime,
             authToken,
             keepitGuid: '',
             userRole: ''
         };
 
         authConfig.keepitGuid = await getUserId(authConfig);
+        authConfig.sessionId = getHashedUserGuid(authConfig.keepitGuid, authConfig.keepitLogin);
         const userRole = await getUserRole(authConfig);
         authConfig.userRole = userRole.split(':')[0];
 

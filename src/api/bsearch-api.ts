@@ -52,7 +52,11 @@ export const getBSearch = (userId: string, params: IBSearchParams, filteringPara
                     ...item,
                     pathRoot: parsedPath.dir,
                     itemName: parsedPath.base,
-                    meta: parseBsearchMeta(item.meta)
+                    meta: parseBsearchMeta(item.meta),
+                    // <deleted/> is presence-only and parses as '' — falsy, so downstream
+                    // truthiness checks and zod (`deleted: z.boolean()`) would misread it.
+                    // Normalize like the webapp does (`browsing.helper.ts`: hasOwnProperty).
+                    deleted: Object.hasOwn(item, 'deleted')
                 };
             })
         };

@@ -97,3 +97,62 @@ interface IMonitoringBackupSummaryObject {
     'last-snapshot-size': string;
     'size-change': string;
 }
+
+interface IMonitoringAnomaliesCountParams {
+    from?: string;
+    to?: string;
+    type?: TCloudType;
+}
+
+interface IMonitoringAnomaliesCountItem {
+    guid: string;
+    anomalies: string;
+}
+
+interface IGetMonitoringAnomaliesCount {
+    devices?: {
+        device: IMonitoringAnomaliesCountItem | IMonitoringAnomaliesCountItem[];
+    };
+}
+
+interface IMonitoringAnomaliesParams {
+    from?: string;
+    to?: string;
+}
+
+type TMonitoringAnomalyKind = 'imported-files-added' | 'imported-files-removed' | 'imported-files-modified';
+type TMonitoringAnomalyStatus = 'new' | 'approved' | 'denied';
+
+interface IMonitoringAnomalyParameters {
+    'analyzed-snapshots': string;
+    'size-threshold': string;
+    'dbscan-min-samples': string;
+    'dbscan-eps': string;
+}
+
+interface IMonitoringAnomalyDescription {
+    'snapshot-size': string;
+    change: string;
+    'change-percents': string;
+    'change-files-count': string;
+    parameters: IMonitoringAnomalyParameters;
+}
+
+interface IMonitoringAnomaly {
+    guid: string;
+    time: string;
+    detected: string;
+    kind: TMonitoringAnomalyKind;
+    status: TMonitoringAnomalyStatus;
+    description: IMonitoringAnomalyDescription;
+}
+
+interface IGetMonitoringAnomalies {
+    anomalies?: {
+        anomaly: IMonitoringAnomaly | IMonitoringAnomaly[];
+    };
+}
+
+interface IGetMonitoringAnomaly {
+    anomaly: IMonitoringAnomaly;
+}

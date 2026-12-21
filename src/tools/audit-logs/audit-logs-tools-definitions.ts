@@ -1,8 +1,10 @@
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { READ_ONLY_TOOL_ANNOTATIONS, type AnnotatedTool } from '../tool-annotations.js';
 import type { IToolRequiredAcl } from '../../helpers/acl.helper.js';
 
 const GET_KEEPIT_AUDIT_LOG_HISTORY = {
     name: 'get_audit_log_history',
+    title: 'Get audit log history',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     description: 'Get a list of audit log events for a specified period',
     inputSchema: {
         type: 'object',
@@ -130,7 +132,7 @@ const GET_KEEPIT_AUDIT_LOG_HISTORY = {
         },
         required: ['auditLogs', 'pagination']
     }
-} as const satisfies Tool;
+} as const satisfies AnnotatedTool;
 
 export const AUDIT_LOG_TOOLS_REQUIRED_ACL: IToolRequiredAcl = {
     get_audit_log_history: [{

@@ -25,6 +25,7 @@ export const fetchBsearchSearchRequest = async (authConfig: IAuthConfig, params:
             dateFrom,
             dateTo,
             mimeType,
+            includeDeleted,
             ...restParams
         } = params;
         const requestParams: IBSearchParams = {
@@ -36,7 +37,9 @@ export const fetchBsearchSearchRequest = async (authConfig: IAuthConfig, params:
             recursive: 1
         };
 
-        const defaultFilters = ['!deleted', '!sys'];
+        // The webapp's "show deleted" toggle drops the !deleted filter the same way;
+        // deleted items are needed as input for single-item restores of deleted data.
+        const defaultFilters = [...includeDeleted ? [] : ['!deleted'], '!sys'];
 
         if (mimeType) {
             defaultFilters.push(`mime-type=${mimeType}`);

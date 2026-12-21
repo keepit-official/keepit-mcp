@@ -8,10 +8,18 @@ export function normalizeArrayResponse<T> (responseNode?: T | T[]): T[] {
     return [];
 };
 
-export const getURLSearchParamsString = <T>(params?: T) => {
+export const getURLSearchParamsString = <T extends object>(params?: T) => {
     if (!params) {
         return '';
     }
-    const searchParams = new URLSearchParams(params);
-    return '?' + searchParams.toString();
+
+    const definedEntries = Object.entries(params)
+        .filter(([, value]) => value !== undefined && value !== null)
+        .map(([key, value]): [string, string] => [key, String(value)]);
+
+    if (!definedEntries.length) {
+        return '';
+    }
+
+    return '?' + new URLSearchParams(definedEntries).toString();
 };

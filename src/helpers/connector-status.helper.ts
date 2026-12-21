@@ -96,3 +96,42 @@ export const getConnectorSolutionLink = (ecode: string, connectorType?: string):
     const typeSpecific = connectorType ? entry[connectorType] : undefined;
     return typeSpecific ?? entry.default ?? SUPPORT_URL;
 };
+
+const HEALTH_REASON_DESCRIPTIONS: Record<string, string> = {
+    OK: 'Connector is healthy.',
+    GENERIC: 'There is a problem with the account.',
+    NOCHECKIN: 'The connector did not check in.',
+    CLOUDNOCHECKIN: 'The connector did not check in.',
+    BADLOGIN: 'The connector failed to log in to the SaaS application. Reauthenticate the connector to resume backups.',
+    NONADMINLOGIN: 'The connector is using invalid credentials. Verify the account has the required admin permissions and reauthenticate.',
+    BADTOKEN: 'The authentication token has expired or been revoked. Reauthenticate the connector to resume backups.',
+    QUOTAVIOLATED: 'Resource limits have been exceeded. Adjust your backup configuration or add more seats.',
+    GRACETIMERSTARTED: 'A grace period has started for this connector.',
+    GRACETIMEREXPIRED: 'The grace period for this connector has expired.',
+    INCOMPLETECONFIG_AZURE_AD: 'Entra ID groups and/or administrative units are missing from the backup configuration.',
+    INCOMPLETECONFIG_AZURE_DO: 'Azure DevOps organizations are missing from the backup configuration.',
+    INCOMPLETECONFIG_GSUITE: 'Google Workspace groups and/or organizational units are missing from the backup configuration.',
+    BLOCKEDBYEXTERNALQUOTA: 'The daily API call limit has been exceeded.',
+    MISSING_TEAMS_CHAT_APP_REGISTRATION: 'Teams chat app registration is missing. Create an app registration in Entra ID to back up Teams chats.',
+    MISSING_PLANS_PRESENT: 'The tenant is missing required Microsoft licenses. Add the appropriate licenses and reauthenticate the connector.',
+    SMALLFILESBACKUP: 'The connector is processing a large number of small files.',
+    THROTTLINGBACKUP: 'The connector is being throttled by Microsoft.',
+    INITIAL_CONFIGURATION_PENDING: 'The connector has been created but not yet configured. Configure the connector and start the backup.'
+};
+
+const HEALTH_REASON_SOLUTION_LINKS: Record<string, string> = {
+    BADLOGIN: 'https://www.keepit.com/help/platform-category/reauthenticate-a-connector-when-authentication-is-no-longer-valid/',
+    NONADMINLOGIN: 'https://www.keepit.com/help/platform-category/reauthenticate-a-connector-when-authentication-is-no-longer-valid/',
+    BADTOKEN: 'https://www.keepit.com/help/platform-category/reauthenticate-a-connector-when-authentication-is-no-longer-valid/',
+    INCOMPLETECONFIG_AZURE_AD: 'https://www.keepit.com/help/entra-id-category/entra-id-objects-are-missing-from-my-backup-configuration/',
+    INCOMPLETECONFIG_AZURE_DO: 'https://www.keepit.com/help/azure-devops-category/azure-devops-organizations-are-missing-from-my-backup-configuration/',
+    INCOMPLETECONFIG_GSUITE: 'https://www.keepit.com/help/google-workspace-category/google-workspace-objects-are-missing-from-my-backup-configuration/',
+    MISSING_PLANS_PRESENT: 'https://www.keepit.com/help/microsoft-365-category/tenant-missing-microsoft-365-licenses/',
+    MISSING_TEAMS_CHAT_APP_REGISTRATION: 'https://www.keepit.com/help/microsoft-365-category/create-an-app-registration-in-entra-id/'
+};
+
+export const getHealthReasonDescription = (reason: string): string =>
+    HEALTH_REASON_DESCRIPTIONS[reason] ?? `Connector health issue: ${reason}`;
+
+export const getHealthReasonSolutionLink = (reason: string): string | undefined =>
+    HEALTH_REASON_SOLUTION_LINKS[reason];

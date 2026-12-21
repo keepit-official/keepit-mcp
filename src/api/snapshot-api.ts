@@ -4,6 +4,7 @@ import { getStringValue } from '../helpers/validations.helper.js';
 import { normalizeArrayResponse } from '../helpers/fetch.helper.js';
 import { XMLParser } from 'fast-xml-parser';
 import type { IDeviceSnapshot, IGetDeviceRangeBody } from './api-types/snapshot-api.js';
+import type { ISnapshotVersion } from '../tools/restore/restore.interfaces.js';
 import type { IMakeRequestBaseParams } from '../helpers/interfaces/make-request.interface.js';
 import xmlParseOptions from '../helpers/fast-xml-parser-options.js';
 
@@ -19,7 +20,17 @@ export const getLatestSnapshot = (userId: string, deviceId: string) => {
 
         if (!parsed) return null;
 
-        const snapshot = parsed.history?.backup;
+        // The response shape varies with the Accept version; a connector with no
+        // snapshots yet has none of these nodes — that's a valid null, not an error
+        const backupNode = parsed.history?.backup
+            ?? parsed.root?.history?.backup
+            ?? parsed.backup
+            ?? parsed.root?.backup
+            ?? parsed.snapshots?.snapshot;
+
+        const [snapshot] = normalizeArrayResponse<IDeviceSnapshot>(backupNode);
+
+        if (!snapshot) return null;
 
         return {
             account: snapshot.account,
@@ -40,7 +51,7 @@ export const getSnapshotRange = (
     const requestConfig: IMakeRequestBaseParams = {
         method: 'PUT',
         url: `/users/${userId}/devices/${deviceId}/history/range`,
-        headers: getHeaders('v4'),
+        headers: getHeaders('v1'),
         body: generateXmlBody({
             ...body,
             count: body.count || 99
@@ -57,7 +68,7 @@ export const getSnapshotRange = (
         );
 
         // Validate and sanitize snapshot data
-        const result = snapshots.map((snapshot) => {
+        return snapshots.map((snapshot) => {
             // Validate required fields and provide safe defaults using getStringValue helper
             const timestamp = getStringValue(snapshot.tstamp) || 'Unknown';
             const type = getStringValue(snapshot.type) || 'Unknown';
@@ -74,8 +85,6 @@ export const getSnapshotRange = (
             // Filter out snapshots with suspicious or invalid data
             return snapshot.timestamp !== 'Unknown';
         });
-
-        return result;
     };
 
     return { requestConfig, applyDataCallback };
@@ -89,7 +98,7 @@ export const getSnapshotCount = (
     const requestConfig: IMakeRequestBaseParams = {
         method: 'PUT',
         url: `/users/${userId}/devices/${deviceId}/history/count`,
-        headers: getHeaders('v4'),
+        headers: getHeaders('v1'),
         body: generateXmlBody(body, 'range')
     };
     const applyDataCallback = (response: string) => {
@@ -106,7 +115,56 @@ export const getLatestImportedSnapshot = (userId: string, deviceId: string) => {
         url: `/users/${userId}/devices/${deviceId}/history/latest_imported`,
         headers: { Accept: 'application/vnd.keepit.v1+xml' }
     };
-    const applyDataCallback = (response: string): { tstamp: string; } | null =>
-        Parser.parse(response)?.history?.backup ?? null;
+    const applyDataCallback = (response: string): { tstamp: string; } | null => {
+        const parsed = Parser.parse(response);
+
+        if (!parsed) return null;
+
+        // Imported/migrated histories come back in the same set of shapes `getLatestSnapshot`
+        // guards against — the envelope varies with the Accept version, and multiple backups
+        // arrive as an array. Without this an imported-only connector silently fails to resolve
+        // a snapshot and falls through to `history/latest`, which has nothing for it.
+        const backupNode = parsed.history?.backup
+            ?? parsed.root?.history?.backup
+            ?? parsed.backup
+            ?? parsed.root?.backup
+            ?? parsed.snapshots?.snapshot;
+
+        const [snapshot] = normalizeArrayResponse<IDeviceSnapshot>(backupNode);
+
+        return snapshot?.tstamp ? { tstamp: snapshot.tstamp } : null;
+    };
+    return { requestConfig, applyDataCallback };
+};
+
+/**
+ * Snapshot range that preserves `root` — the value the restore job needs as `SnapshotId`.
+ *
+ * `getSnapshotRange` above deliberately projects a reporting-friendly shape and drops
+ * `root`, so restore cannot reuse it.
+ *
+ * Ported from KeepitWebApp `app/src/api/device-api.ts` (`getDeviceRange`), which sends
+ * this request with **no** `Accept` and **no** `Content-Type` header. Adding
+ * `Accept: application/vnd.keepit.v4` here changes the response shape, so don't.
+ */
+export const getSnapshotVersions = (
+    userId: string,
+    deviceId: string,
+    body: IGetDeviceRangeBody
+) => {
+    const requestConfig: IMakeRequestBaseParams = {
+        method: 'PUT',
+        url: `/users/${userId}/devices/${deviceId}/history/range`,
+        body: generateXmlBody({
+            range: {
+                ...body,
+                count: body.count || 99
+            }
+        })
+    };
+
+    const applyDataCallback = (response: string): ISnapshotVersion[] =>
+        normalizeArrayResponse(Parser.parse(response)?.history?.backup);
+
     return { requestConfig, applyDataCallback };
 };

@@ -2,6 +2,7 @@ import { generateXmlBody } from '../helpers/xml-helper.js';
 import { getHeaders } from '../helpers/make-request.helper.js';
 import { logger } from '../logger/logger.js';
 import { normalizeArrayResponse } from '../helpers/fetch.helper.js';
+import { sanitizeIPAddress } from '../utils/sanitizers/ip-address.sanitizer.js';
 import { XMLParser } from 'fast-xml-parser';
 import type { IHeaderResponse, IMakeRequestHeaderParams } from '../helpers/interfaces/make-request.interface.js';
 import type { ToolPaginationParams, ToolResult } from '../tools/tools.interfaces.js';
@@ -53,7 +54,8 @@ export const getAuditLogHistorySettings = (body: IAuditLogBody, paginationParams
             logger.info('[AUDIT_LOGS] No audit records found in response');
             return {
                 ...callbackResult,
-                messages: [`No audit log records found for the specified time range ${body.from} to ${body.to}`]
+                messages: [`No audit log records found for the specified time range ${body.from} to ${body.to}`],
+                recordCount: 0
             };
         }
 
@@ -67,7 +69,7 @@ export const getAuditLogHistorySettings = (body: IAuditLogBody, paginationParams
                     acc.push({
                         ...record,
                         token: maskSensitiveToken(record.token),
-                        'client-ip': record['client-ip'],
+                        'client-ip': sanitizeIPAddress(record['client-ip']),
                         ...record.metadata && {
                             // @ts-expect-error this is the part of the normalization response
                             metadata: normalizeArrayResponse(record.metadata?.parameter)

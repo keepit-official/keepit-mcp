@@ -96,7 +96,8 @@ function isJsonSchemaProperty(prop: unknown): prop is EnumSchema {
 export function getToolConfig(
     description: Tool['description'],
     inputSchema: Tool['inputSchema'],
-    outputSchema?: Tool['outputSchema']
+    outputSchema?: Tool['outputSchema'],
+    annotations?: Tool['annotations']
 ): Parameters<typeof McpServer.prototype.registerTool>[1] {
     function toZodShape(schema?: Tool['inputSchema'] | Tool['outputSchema']) {
         if (!schema?.properties) return undefined;
@@ -124,7 +125,8 @@ export function getToolConfig(
     return {
         description,
         ...input ? { inputSchema: input } : {},
-        ...output ? { outputSchema: output } : {}
+        ...output ? { outputSchema: output } : {},
+        ...annotations ? { annotations } : {}
     } as Parameters<typeof McpServer.prototype.registerTool>[1];
 }
 

@@ -12,6 +12,13 @@ export interface IBSearchParams {
     recursive?: number;
     searchTerms?: string;
     sortTerms?: string;
+    /**
+     * Makes `searchTerms` match node *names* (the `dname` shown in the browsing tree)
+     * instead of indexed content. Combined with a `pathRoot` and no `recursive`, this
+     * turns bsearch into a directory lookup — which is how an Entra ID display name is
+     * resolved to the GUID-named object node under `/Users`.
+     */
+    enableNameSearch?: 1;
 };
 
 interface IItemVervionsParams extends IBSearchParams {
@@ -43,6 +50,8 @@ export interface IBsearchResponseItem {
     category: string;
     meta: IBsearchResponseMeta[];
     updated: string;
+    /** Presence-only XML element (`''` when present) — normalized to a boolean by `getBSearch`. */
+    deleted?: string | boolean;
     content: {
         _type?: string;
         _url: string;
@@ -64,6 +73,18 @@ export interface IBsearchResponseFeed {
 
 export interface IBsearchMeta {
     dname?: string;
+    /**
+     * Entra ID directory objects carry their attributes directly in bsearch meta.
+     * `userprincipalname` is indexed, so it can be filtered on exactly.
+     */
+    userprincipalname?: string;
+    displayname?: string;
+    objectid?: string;
+    /** Entra ID groups: the mail address (indexed) and Microsoft365 | Security. */
+    mail?: string;
+    deducedgrouptype?: string;
+    /** Set on a member synced from on-premises AD, which a cloud restore cannot recreate. */
+    onpremisessyncenabled?: string;
     author_name?: string;
     editor_name?: string;
     time_created?: string;
@@ -71,6 +92,12 @@ export interface IBsearchMeta {
     mtimes?: string;
     'mime-type'?: string;
     size?: string;
+    /**
+     * bsearch meta is an open bag of per-connector attribute keys — Entra ID alone stores
+     * a few dozen directory attributes here — so callers may index it by a computed key.
+     * Mirrors `IRestoreItemMeta`.
+     */
+    [key: string]: string | undefined;
 };
 
 export type IBsearchItem = Omit<IBsearchResponseItem, 'meta' | 'content'> & {

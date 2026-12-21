@@ -63,7 +63,9 @@ export const getConnectorIssueSolution = async (customerGuid: string, connectorG
         makeRequest(healthConfig, customerAuthConfig, healthCb)
     ]);
 
-    if (healthStatus === 'healthy') {
+    // `healthStatus` is the devhealth node, so compare its `health` field — comparing the
+    // object itself to a string is never true and always emitted a failure reason.
+    if (healthStatus?.health === 'healthy') {
         return { result: { healthStatus }, success: true, messages: [] };
     }
 

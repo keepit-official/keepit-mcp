@@ -19,7 +19,7 @@ export const getLatestSnapshotByGuid = async (authConfig: IAuthConfig, params: {
         return {
             result: { snapshot },
             success: true,
-            messages: [],
+            messages: snapshot ? [] : [`No snapshots found for connector ${params.guid}`],
             guid: params.guid
         };
     } catch (error) {
@@ -30,7 +30,14 @@ export const getLatestSnapshotByGuid = async (authConfig: IAuthConfig, params: {
 
 export const handleGetSnapshotRange = async (authConfig: IAuthConfig, request: SnapshotRangeRequest) => {
     try {
-        const { guid, ...body } = request;
+        const { guid, start, reverse, ...rest } = request;
+
+        const body = {
+            ...rest,
+            // With no explicit start, query backwards from now so the newest snapshots are returned
+            start: start ?? new Date().toISOString(),
+            reverse: !start || reverse
+        };
 
         const {
             requestConfig: rangeConfig,

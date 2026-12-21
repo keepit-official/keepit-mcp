@@ -1,8 +1,10 @@
 import type { IToolRequiredAcl } from '../../helpers/acl.helper.js';
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { READ_ONLY_TOOL_ANNOTATIONS, type AnnotatedTool } from '../tool-annotations.js';
 
-const SEARCH_SNAPSHOT_DATA_TOOL: Tool = {
+const SEARCH_SNAPSHOT_DATA_TOOL: AnnotatedTool = {
     name: 'search_snapshot_data',
+    title: 'Search snapshot data',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     description: 'Search items in the snapshot by search terms. \nBrief description for output schema: "_error" from "content" node represents relevance score to the "searchTerms", where 0 is exact match.',
     inputSchema: {
         additionalProperties: false,
@@ -67,6 +69,11 @@ const SEARCH_SNAPSHOT_DATA_TOOL: Tool = {
                 type: 'number',
                 description: 'Index from which we should start receiving items',
                 default: 0
+            },
+            includeDeleted: {
+                type: 'boolean',
+                description: 'Also return items that were deleted from the source system. Deleted items (deleted=true in the result) can be restored with restore_snapshot_items — each from just before its own deletion, several at once.',
+                default: false
             }
         },
         required: ['device']
@@ -125,6 +132,10 @@ const SEARCH_SNAPSHOT_DATA_TOOL: Tool = {
                                 title: {
                                     type: 'string',
                                     description: 'Humen readable name, usually refers to dname from the meta data'
+                                },
+                                deleted: {
+                                    type: 'boolean',
+                                    description: 'True when the item was deleted from the source system (only returned with includeDeleted). Each deleted item restores from the snapshot just before its own deletion.'
                                 },
                                 updated: {
                                     type: 'string',
@@ -197,6 +208,8 @@ const SEARCH_SNAPSHOT_DATA_TOOL: Tool = {
 
 const GET_ITEM_VERSIONS_HISTORY_TOOL = {
     name: 'get_item_versions_history',
+    title: 'Get item version history',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     description: 'Get the list of all the file versions (snapshots where this file was changed) within selected date range',
     inputSchema: {
         type: 'object',
@@ -361,7 +374,7 @@ const GET_ITEM_VERSIONS_HISTORY_TOOL = {
             }
         }
     }
-} as const satisfies Tool;
+} as const satisfies AnnotatedTool;
 
 export const BROWSING_TOOLS_REQUIRED_ACL: IToolRequiredAcl = {
     search_snapshot_data: [{

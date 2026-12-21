@@ -123,7 +123,7 @@ Keepit MCP uses a modular, composable tool architecture with three distinct laye
 ```
 ┌─────────────────────────────────────────┐
 │  Tool Definitions & Schemas             │
-│  - Defines tool name, description       │
+│  - Defines tool name, title, description│
 │  - Specifies input/output schemas (JSON)│
 │  - Declares required ACL permissions    │
 └────────────────────┬────────────────────┘
@@ -156,3 +156,63 @@ src/tools/
 ├── index.ts                                  # Tool aggregation & export
 └── tools.interfaces.ts                       # Shared TypeScript types
 ```
+
+### Existing Tools
+
+All tools and their source locations. Customer tools and PMC tools are mutually
+exclusive — the server registers one set based on the authenticated account's role.
+
+| Tool | Category | Source folder |
+| --- | --- | --- |
+| `get_my_account_info` | account | `src/tools/account/` |
+| `get_audit_log_history` | audit-logs | `src/tools/audit-logs/` |
+| `search_snapshot_data` | browsing | `src/tools/browsing/` |
+| `get_item_versions_history` | browsing | `src/tools/browsing/` |
+| `get_cloud_connectors` | connector | `src/tools/connector/` |
+| `get_connector_health` | connector | `src/tools/connector/` |
+| `get_aggregated_connector_health` | connector | `src/tools/connector/` |
+| `get_connector_rsi_summary` | connector | `src/tools/connector/` |
+| `get_aggregated_rsi_summary` | connector | `src/tools/connector/` |
+| `get_download_item_url` | download | `src/tools/download/` |
+| `get_download_zip_url` | download | `src/tools/download/` |
+| `get_download_pst_url` | download | `src/tools/download/` |
+| `get_active_jobs` | jobs | `src/tools/jobs/` |
+| `get_job_history` | jobs | `src/tools/jobs/` |
+| `get_jobs_count` | jobs | `src/tools/jobs/` |
+| `get_aggregated_jobs_count` | jobs | `src/tools/jobs/` |
+| `cancel_job` | jobs | `src/tools/jobs/` |
+| `check_restore_outcome` | jobs | `src/tools/jobs/` |
+| `get_backup_summary` | monitoring | `src/tools/monitoring/` |
+| `get_aggregated_backup_summary` | monitoring | `src/tools/monitoring/` |
+| `get_backup_coverage_history` | monitoring | `src/tools/monitoring/` |
+| `get_aggregated_backup_coverage_history` | monitoring | `src/tools/monitoring/` |
+| `get_monitoring_anomalies_count` | monitoring | `src/tools/monitoring/` |
+| `get_monitoring_anomalies` | monitoring | `src/tools/monitoring/` |
+| `get_monitoring_anomaly` | monitoring | `src/tools/monitoring/` |
+| `check_restore_availability` | restore | `src/tools/restore/` |
+| `restore_snapshot_items` | restore | `src/tools/restore/` |
+| `restore_m365_mailbox` | restore | `src/tools/restore/` |
+| `restore_m365_onedrive_data` | restore | `src/tools/restore/` |
+| `restore_sharepoint_site` | restore | `src/tools/restore/` |
+| `restore_sharepoint_item` | restore | `src/tools/restore/` |
+| `restore_entra_user` | restore | `src/tools/restore/` |
+| `restore_entra_group` | restore | `src/tools/restore/` |
+| `restore_sf_files` | restore | `src/tools/restore/` |
+| `search_sf_file_owners` | restore | `src/tools/restore/` |
+| `analyze_sf_related_records` | restore | `src/tools/restore/` |
+| `get_latest_snapshot` | snapshot | `src/tools/snapshot/` |
+| `get_snapshot_range` | snapshot | `src/tools/snapshot/` |
+| `pmc_get_my_account_info` | pmc-accounts | `src/tools/pmc/pmc-accounts/` |
+| `pmc_get_subaccount_list` | pmc-accounts | `src/tools/pmc/pmc-accounts/` |
+| `pmc_get_subaccount_info` | pmc-accounts | `src/tools/pmc/pmc-accounts/` |
+| `pmc_get_audit_log_history` | pmc-audit-logs | `src/tools/pmc/pmc-audit-logs/` |
+| `pmc_get_all_critical_connectors` | pmc-connectors | `src/tools/pmc/pmc-connectors/` |
+| `pmc_get_subaccount_connectors` | pmc-connectors | `src/tools/pmc/pmc-connectors/` |
+| `pmc_get_connectors_health_summary` | pmc-connectors | `src/tools/pmc/pmc-connectors/` |
+| `pmc_get_connector_issue_solution` | pmc-connectors | `src/tools/pmc/pmc-connectors/` |
+| `pmc_get_exceeding_seat_limit` | pmc-usage | `src/tools/pmc/pmc-usage/` |
+| `pmc_get_seats_allocation` | pmc-usage | `src/tools/pmc/pmc-usage/` |
+| `pmc_get_subaccount_seat_usage_history` | pmc-usage | `src/tools/pmc/pmc-usage/` |
+
+Tool definitions are aggregated in `src/tools/index.ts`; add new tools there and
+to this table.

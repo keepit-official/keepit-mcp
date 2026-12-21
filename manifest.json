@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "keepit-mcp-server",
   "display_name": "Keepit MCP Server",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Monitor Keepit backups, search snapshots and download items. For individual accounts and partners managing many customers.",
   "long_description": "**New in 1.2**\n• **Aggregated Reporting**: Connector health, recurrently skipped items (RSI), backup coverage history, backup summaries and job counts, per connector or aggregated across all connectors\n• **Search Items**: Find backed-up files, folders and emails inside a snapshot by keyword, date range or file type\n• **Version History**: List every snapshot where a file or folder changed, to track edits or recover an earlier version\n• **Downloads**: Generate a URL to download a single item, or multiple items packed into a ZIP archive\n\n**For Keepit customers**\n• **Backup Jobs**: Status, history and details of backup operations across all workloads\n• **Snapshots**: Browse the latest snapshot or a date range, and compare backup versions\n• **Connectors**: Health status and configuration of backup connectors for each service\n• **Account and Audit Logs**: Account details and audit log history\n\n**For partners (PMC)**\n• **Account Management**: List and inspect all managed customer accounts\n• **Connector Monitoring**: Critical connectors and health summaries across all customer accounts, with links to resolution guides\n• **Seat Usage**: Seat allocation, usage history and limit violations across customer accounts\n• **Audit Logs**: Audit activity across all managed accounts or for a specific customer",
   "author": {
@@ -20,7 +20,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://gitlab.off.keepit.com/development/keepit-mcp.git"
+    "url": "https://github.com/keepit-official/keepit-mcp.git"
   },
   "homepage": "https://www.keepit.com",
   "icon": "public/keepit_logo.png",
@@ -102,6 +102,18 @@
       "description": "Retrieve aggregated backup summary data across all connectors."
     },
     {
+      "name": "get_monitoring_anomalies_count",
+      "description": "Get the amount of detected anomalies for each connector within a set period of time."
+    },
+    {
+      "name": "get_monitoring_anomalies",
+      "description": "Get the list of anomalies detected for a specific connector within a set period of time."
+    },
+    {
+      "name": "get_monitoring_anomaly",
+      "description": "Get detailed info about a single anomaly detected for a specific connector."
+    },
+    {
       "name": "get_jobs_count",
       "description": "Get list of jobs count for a single connector, by connector name or GUID. Jobs count is a part of 'Recovery insights'."
     },
@@ -116,6 +128,14 @@
     {
       "name": "get_item_versions_history",
       "description": "Get a list of all the file versions (snapshots where this file was changed) within a given date range"
+    },
+    {
+      "name": "check_restore_availability",
+      "description": "Check whether backed-up items can be restored and whether a restore covering them is already running (read-only)"
+    },
+    {
+      "name": "restore_snapshot_items",
+      "description": "Restore backed-up files, folders or records to the source system by scheduling a selective restore job"
     },
     {
       "name": "get_download_item_url",
@@ -168,6 +188,54 @@
     {
       "name": "pmc_get_audit_log_history",
       "description": "Get audit log records for a date range — for a specific customer account or grouped across all managed accounts"
+    },
+    {
+      "name": "cancel_job",
+      "description": "Cancel a running restore job (restore or srestore) on a connector"
+    },
+    {
+      "name": "check_restore_outcome",
+      "description": "Report the real outcome of a finished restore job — whether items were actually restored, not just whether the job was flagged failed"
+    },
+    {
+      "name": "get_download_pst_url",
+      "description": "Export an Exchange mailbox folder as a PST file and get its download URL"
+    },
+    {
+      "name": "search_sf_file_owners",
+      "description": "List or search Salesforce org users that can own restored files"
+    },
+    {
+      "name": "restore_sf_files",
+      "description": "Restore Salesforce files (ContentDocuments), optionally assigning an owner and linking to records"
+    },
+    {
+      "name": "analyze_sf_related_records",
+      "description": "Count the records a Salesforce record restore would add, per SObject, before restoring"
+    },
+    {
+      "name": "restore_entra_user",
+      "description": "Restore Entra ID user objects from backup by UPN, or discover and restore deleted accounts"
+    },
+    {
+      "name": "restore_entra_group",
+      "description": "Restore Entra ID group objects from backup by name, or discover and restore deleted groups"
+    },
+    {
+      "name": "restore_sharepoint_site",
+      "description": "Restore whole SharePoint sites in place by URL or title, deleted sites included, with a dry-run preview"
+    },
+    {
+      "name": "restore_sharepoint_item",
+      "description": "Restore individual SharePoint files/items in place by name or URL, with a dry-run preview"
+    },
+    {
+      "name": "restore_m365_mailbox",
+      "description": "Filtered mailbox restore per user: search by folder/term/window/deleted and restore every match"
+    },
+    {
+      "name": "restore_m365_onedrive_data",
+      "description": "Filtered OneDrive restore per user: search by folder/term/window/deleted and restore every match"
     }
   ],
   "prompts": [

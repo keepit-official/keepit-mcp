@@ -66,8 +66,8 @@ export class CustomMcpServer extends McpServer {
 
         this.allowedTools = allowedTools;
 
-        for (const { name, description, inputSchema, outputSchema } of allowedTools) {
-            const config = getToolConfig(description, inputSchema, outputSchema);
+        for (const { name, description, inputSchema, outputSchema, annotations } of allowedTools) {
+            const config = getToolConfig(description, inputSchema, outputSchema, annotations);
             const callback = getToolCallback(name, this.authConfig);
             this.registerTool(name, config, callback);
         };
@@ -82,12 +82,13 @@ export class CustomMcpServer extends McpServer {
             return;
         }
 
-        const tools: Tool[] = this.allowedTools.map(({ name, title, description, inputSchema, outputSchema }) => ({
+        const tools: Tool[] = this.allowedTools.map(({ name, title, description, inputSchema, outputSchema, annotations }) => ({
             name,
             ...title ? { title } : {},
             ...description ? { description } : {},
             inputSchema: withDialect(inputSchema),
-            ...outputSchema ? { outputSchema: withDialect(outputSchema) } : {}
+            ...outputSchema ? { outputSchema: withDialect(outputSchema) } : {},
+            ...annotations ? { annotations } : {}
         }));
 
         this.server.setRequestHandler(ListToolsRequestSchema, (): ListToolsResult => ({ tools }));

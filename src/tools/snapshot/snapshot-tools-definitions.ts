@@ -1,8 +1,10 @@
 import type { IToolRequiredAcl } from '../../helpers/acl.helper.js';
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { READ_ONLY_TOOL_ANNOTATIONS, type AnnotatedTool } from '../tool-annotations.js';
 
 const GET_LATEST_SNAPSHOT_TOOL = {
     name: 'get_latest_snapshot',
+    title: 'Get latest snapshot',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     description: 'Get the timestamp of the most recent completed snapshot for a connector',
     inputSchema: {
         type: 'object',
@@ -19,7 +21,7 @@ const GET_LATEST_SNAPSHOT_TOOL = {
         type: 'object',
         properties: {
             snapshot: {
-                type: 'object',
+                type: ['object', 'null'],
                 properties: {
                     account: {
                         type: 'string',
@@ -41,15 +43,17 @@ const GET_LATEST_SNAPSHOT_TOOL = {
                     }
                 },
                 required: ['size', 'tstamp', 'type'],
-                description: 'The info about the latest snapshot of a given device'
+                description: 'The info about the latest snapshot of a given device, or null when the connector has no snapshots yet'
             }
         },
         required: ['snapshot']
     }
-} as const satisfies Tool;
+} as const satisfies AnnotatedTool;
 
 const GET_SNAPSHOT_RANGE_TOOL = {
     name: 'get_snapshot_range',
+    title: 'Get snapshot range',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     description: 'Get a list of snapshots for a connector within a given time range',
     inputSchema: {
         type: 'object',
@@ -60,7 +64,7 @@ const GET_SNAPSHOT_RANGE_TOOL = {
             },
             start: {
                 type: 'string',
-                description: 'Start date (ISO 8601). If omitted, server uses current time.'
+                description: 'Start date (ISO 8601). If omitted, defaults to the current time and snapshots are returned newest-first.'
             },
             span: {
                 type: 'string',
@@ -78,7 +82,7 @@ const GET_SNAPSHOT_RANGE_TOOL = {
                 default: 99
             }
         },
-        required: ['guid', 'start', 'span', 'count'],
+        required: ['guid'],
         additionalProperties: false
     },
     outputSchema: {
@@ -115,7 +119,7 @@ const GET_SNAPSHOT_RANGE_TOOL = {
         },
         required: ['snapshots']
     }
-} as const satisfies Tool;
+} as const satisfies AnnotatedTool;
 
 export const SNAPSHOT_TOOLS_REQUIRED_ACL: IToolRequiredAcl = {
     get_latest_snapshot: [{

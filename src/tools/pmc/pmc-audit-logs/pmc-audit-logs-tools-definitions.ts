@@ -1,8 +1,9 @@
 import type { IToolRequiredAcl } from '../../../helpers/acl.helper.js';
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { READ_ONLY_TOOL_ANNOTATIONS, type AnnotatedTool } from '../../tool-annotations.js';
 
-const PMC_GET_AUDIT_LOG_HISTORY_TOOL: Tool = {
+const PMC_GET_AUDIT_LOG_HISTORY_TOOL: AnnotatedTool = {
     name: 'pmc_get_audit_log_history',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     title: 'Get audit log history',
     description: `Get audit log records for a specified date range. If customer_guid is provided, returns records only for that subaccount. If omitted, returns records grouped by subaccount across all partner subaccounts.
         Start the response with the total count: "{logCount} audit log records found."

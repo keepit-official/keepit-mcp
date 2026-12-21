@@ -5,10 +5,14 @@ import { fileURLToPath } from 'url';
 type TLogLevel = 'INFO' | 'WARN' | 'ERROR' | 'DEBUG';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-// Use process.cwd() for compatibility with test environment
 const LOG_FILE = join(__dirname, '..', '..', 'logs', 'keepit-mcp-pro.log');
-// Create directory for logs
-mkdirSync(dirname(LOG_FILE), { recursive: true });
+// Create directory for logs; a read-only install location must not prevent startup —
+// print() already falls back to stderr when the file write fails
+try {
+    mkdirSync(dirname(LOG_FILE), { recursive: true });
+} catch {
+    console.error(`[LOGGER] Cannot create log directory ${dirname(LOG_FILE)}, falling back to stderr`);
+}
 
 function formatMessage(
     level: TLogLevel,

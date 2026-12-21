@@ -1,8 +1,9 @@
 import type { IToolRequiredAcl } from '../../../helpers/acl.helper.js';
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { READ_ONLY_TOOL_ANNOTATIONS, type AnnotatedTool } from '../../tool-annotations.js';
 
-const PMC_GET_ALL_CRITICAL_CONNECTORS_TOOL: Tool = {
+const PMC_GET_ALL_CRITICAL_CONNECTORS_TOOL: AnnotatedTool = {
     name: 'pmc_get_all_critical_connectors',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     title: 'Get all critical connectors',
     description: `List all connectors currently in a critical state across all subaccounts managed by the partner.
         Always show the disclaimer field at the top of the response before any data.
@@ -42,8 +43,9 @@ const PMC_GET_ALL_CRITICAL_CONNECTORS_TOOL: Tool = {
     }
 };
 
-const PMC_GET_SUBACCOUNT_CONNECTORS_TOOL: Tool = {
+const PMC_GET_SUBACCOUNT_CONNECTORS_TOOL: AnnotatedTool = {
     name: 'pmc_get_subaccount_connectors',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     title: 'Get subaccount connectors',
     description: `Returns a list of cloud connectors configured for a managed customer account.
 
@@ -96,8 +98,9 @@ If the list is empty, say "No connectors configured for this account."`,
     }
 };
 
-const PMC_GET_CONNECOTRS_HEALTH_SUMMARY: Tool = {
+const PMC_GET_CONNECOTRS_HEALTH_SUMMARY: AnnotatedTool = {
     name: 'pmc_get_connectors_health_summary',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     title: 'Get subaccount connectors health summary',
     description: `Returns a list of cloud connectors with current health status, last backup date, and failure details for any unhealthy connectors.
 
@@ -180,8 +183,9 @@ If the list is empty, say "No connectors found for this account."`,
     }
 };
 
-const PMC_GET_CONNECTOR_ISSUE_SOLUTION_TOOL: Tool = {
+const PMC_GET_CONNECTOR_ISSUE_SOLUTION_TOOL: AnnotatedTool = {
     name: 'pmc_get_connector_issue_solution',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     title: 'Get connector issue solution',
     description: `Returns the current health status of a specific connector. When the connector is not healthy, also provides a failure explanation and a link to a resolution guide. Use connector_guid and connector_type from the health summary results.
 

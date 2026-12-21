@@ -32,3 +32,20 @@ export const MonitoringAggregatedBackupSummaryRequestSchema = z.object({
     type: ConnectorTypeSchema.optional(),
     raw: z.boolean().default(true)
 });
+
+export const MonitoringAnomaliesCountRequestSchema = z.object({
+    from: z.string().optional(),
+    to: z.string().optional(),
+    type: ConnectorTypeSchema.optional()
+});
+
+export const MonitoringAnomaliesRequestSchema = z.object({
+    guid: ConnectorGuidSchema,
+    from: z.string().optional(),
+    to: z.string().optional()
+});
+
+export const MonitoringAnomalyRequestSchema = z.object({
+    guid: ConnectorGuidSchema,
+    anomalyGuid: z.string()
+});

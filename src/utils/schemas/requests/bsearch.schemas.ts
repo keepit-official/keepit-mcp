@@ -16,7 +16,9 @@ export const SearchSnapshotDataRequestSchema = z.object({
     dateFrom: z.number().optional(),
     dateTo: z.number().optional(),
     mimeType: z.string().optional(),
-    startIndex: z.number().int().min(0).optional()
+    startIndex: z.number().int().min(0).optional(),
+    /** Also return items deleted from the source system (needed to restore deleted items). */
+    includeDeleted: z.boolean().optional()
 });
 
 export const ItemVersionsRequestSchema = z.object({

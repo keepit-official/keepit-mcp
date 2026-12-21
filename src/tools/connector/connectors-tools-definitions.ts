@@ -1,5 +1,5 @@
 import type { IToolRequiredAcl } from '../../helpers/acl.helper.js';
-import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { READ_ONLY_TOOL_ANNOTATIONS, type AnnotatedTool } from '../tool-annotations.js';
 
 export const CONNECTOR_TYPES = [
     'o365-admin',
@@ -33,8 +33,10 @@ export const JOB_TYPES = [
     'pmrestore'
 ] as const;
 
-const GET_KEEPIT_CLOUD_CONNECTORS_TOOL: Tool = {
+const GET_KEEPIT_CLOUD_CONNECTORS_TOOL: AnnotatedTool = {
     name: 'get_cloud_connectors',
+    title: 'Get Keepit cloud connectors',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     description: 'Get a list of cloud connectors in your account',
     inputSchema: {
         type: 'object',
@@ -92,7 +94,9 @@ const GET_KEEPIT_CLOUD_CONNECTORS_TOOL: Tool = {
 
 const GET_KEEPIT_CONNECTOR_HEALTH_TOOL = {
     name: 'get_connector_health',
-    description: 'Get the health status of a connector. Avoid this tool for onboarding check.',
+    title: 'Get connector health',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
+    description: 'Get the health status of a connector. Avoid this tool for onboarding check. When a connector is unhealthy or critical, present the reasonDescription and, if available, the solutionUrl to help the user resolve the issue.',
     inputSchema: {
         type: 'object',
         properties: {
@@ -119,15 +123,25 @@ const GET_KEEPIT_CONNECTOR_HEALTH_TOOL = {
             },
             reason: {
                 type: 'string',
-                description: 'Unique reason for the connector health status'
+                description: 'Reason code for the connector health status (e.g. OK, BADLOGIN, QUOTAVIOLATED). Present when the reason parameter is true.'
+            },
+            reasonDescription: {
+                type: 'string',
+                description: 'Human-readable explanation of the reason code. Only present when the connector is not healthy.'
+            },
+            solutionUrl: {
+                type: 'string',
+                description: 'URL to a help article with steps to resolve the issue. Only present when a specific article exists for the reason code.'
             }
         },
         required: ['health']
     }
-} as const satisfies Tool;
+} as const satisfies AnnotatedTool;
 
 const GET_KEEPIT_AGGREGATED_CONNECTOR_HEALTH_TOOL = {
     name: 'get_aggregated_connector_health',
+    title: 'Get aggregated connector health',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     description: 'Retrieve aggregated health statuses and reasons across connectors. Avoid this tool for onboarding check. Scope results to a specific connector type using the type parameter; omit it to get health data for all connector types combined.',
     inputSchema: {
         type: 'object',
@@ -178,10 +192,12 @@ const GET_KEEPIT_AGGREGATED_CONNECTOR_HEALTH_TOOL = {
         required: ['devHealth'],
         additionalProperties: false
     }
-} as const satisfies Tool;
+} as const satisfies AnnotatedTool;
 
 const GET_KEEPIT_CONNECTOR_RSI_SUMMARY_TOOL = {
     name: 'get_connector_rsi_summary',
+    title: 'Get connector skipped items summary',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     description: 'Get recurrently skipped items (RSI) counts of a connector. To get summarized info for all devices of the same type, use get_aggregated_rsi_summary tool.',
     inputSchema: {
         type: 'object',
@@ -208,10 +224,12 @@ const GET_KEEPIT_CONNECTOR_RSI_SUMMARY_TOOL = {
         },
         required: ['failedFiles', 'failedFolders']
     }
-} as const satisfies Tool;
+} as const satisfies AnnotatedTool;
 
 const GET_KEEPIT_AGGREGATED_RSI_SUMMARY_TOOL = {
     name: 'get_aggregated_rsi_summary',
+    title: 'Get aggregated skipped items summary',
+    annotations: READ_ONLY_TOOL_ANNOTATIONS,
     description: 'Get aggregated recurrently skipped items (RSI) counts across all connectors. Aggregated means that recurrently skipped items (RSI) for all connectors or connectors of selected type will be returned. Recurrently skipped means not backed up several snapshots in a row. Use this tool when the request covers multiple connectors or all devices — especially when no specific device type is specified.',
     inputSchema: {
         type: 'object',
@@ -237,7 +255,7 @@ const GET_KEEPIT_AGGREGATED_RSI_SUMMARY_TOOL = {
         },
         required: ['failedFiles', 'failedFolders']
     }
-} as const satisfies Tool;
+} as const satisfies AnnotatedTool;
 
 export const CONNECTORS_TOOLS_REQUIRED_ACL: IToolRequiredAcl = {
     get_cloud_connectors: [{

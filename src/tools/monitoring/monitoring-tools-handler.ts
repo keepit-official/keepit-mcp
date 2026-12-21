@@ -5,13 +5,19 @@ import {
     getSnapshotCoverageHistory,
     getBackupSummary,
     getAggregatedBackupSummary,
-    getAggregatedSnapshotCoverageHistory
+    getAggregatedSnapshotCoverageHistory,
+    getMonitoringAnomalies,
+    getMonitoringAnomaly,
+    getMonitoringAnomaliesCount
 } from './monitoring-tools-helper.js';
 import {
     SnapshotCoverageHistoryRequestSchema,
     MonitoringBackupSummaryRequestSchema,
     MonitoringAggregatedBackupSummaryRequestSchema,
-    AggregatedSnapshotCoverageHistoryRequestSchema
+    AggregatedSnapshotCoverageHistoryRequestSchema,
+    MonitoringAnomaliesCountRequestSchema,
+    MonitoringAnomaliesRequestSchema,
+    MonitoringAnomalyRequestSchema
 } from '../../utils/schemas/requests/monitoring.schemas.js';
 
 export const MONITORING_TOOLS_HANDLER: ToolHandlers = {
@@ -45,6 +51,30 @@ export const MONITORING_TOOLS_HANDLER: ToolHandlers = {
             toolRequest: request,
             toolHandler: getAggregatedBackupSummary,
             validationSchema: MonitoringAggregatedBackupSummaryRequestSchema,
+            authConfig
+        }),
+    get_monitoring_anomalies_count: async (request: CallToolRequest, authConfig) =>
+        createToolHandler({
+            toolName: 'get_monitoring_anomalies_count',
+            toolRequest: request,
+            toolHandler: getMonitoringAnomaliesCount,
+            validationSchema: MonitoringAnomaliesCountRequestSchema,
+            authConfig
+        }),
+    get_monitoring_anomalies: async (request: CallToolRequest, authConfig) =>
+        createToolHandler({
+            toolName: 'get_monitoring_anomalies',
+            toolRequest: request,
+            toolHandler: getMonitoringAnomalies,
+            validationSchema: MonitoringAnomaliesRequestSchema,
+            authConfig
+        }),
+    get_monitoring_anomaly: async (request: CallToolRequest, authConfig) =>
+        createToolHandler({
+            toolName: 'get_monitoring_anomaly',
+            toolRequest: request,
+            toolHandler: getMonitoringAnomaly,
+            validationSchema: MonitoringAnomalyRequestSchema,
             authConfig
         })
 };
